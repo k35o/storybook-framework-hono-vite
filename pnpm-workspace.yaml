@@ -8,7 +8,7 @@ catalog:
   '@storybook/builder-vite': 10.6.8
   '@types/node': 25.9.9
   '@vitest/browser-playwright': 5.1.1
-  hono: 4.13.20
+  hono: 4.13.21
   honox: 0.1.63
   playwright: 1.65.1
   storybook: 10.6.8
