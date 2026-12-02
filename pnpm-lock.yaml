@@ -199,8 +199,8 @@ catalogs:
       specifier: 5.1.1
       version: 5.1.1
     hono:
-      specifier: 4.13.22
-      version: 4.13.22
+      specifier: 4.13.23
+      version: 4.13.23
     honox:
       specifier: 0.1.63
       version: 0.1.63
@@ -241,10 +241,10 @@ importers:
     dependencies:
       hono:
         specifier: 'catalog:'
-        version: 4.13.22
+        version: 4.13.23
       honox:
         specifier: 'catalog:'
-        version: 0.1.63(hono@4.13.22)
+        version: 0.1.63(hono@4.13.23)
       storybook-framework-hono-vite:
         specifier: workspace:*
         version: link:../../packages/storybook-framework-hono-vite
@@ -291,7 +291,7 @@ importers:
         version: 26.6.7
       hono:
         specifier: 'catalog:'
-        version: 4.13.22
+        version: 4.13.23
       storybook:
         specifier: 'catalog:'
         version: 11.0.0(react@19.3.1)
@@ -1766,8 +1766,8 @@ packages:
     engines: {node: '>=0.6.0'}
     hasBin: true
 
-  hono@4.13.22:
-    resolution: {integrity: sha512-wncKd5/40Pj8grx0RZ2fgNIicFEmVFwIHT5UFLTnphR8I6AQWFf9c2JoM6ZJ9g8y4pMzg3sNlCVNe0m2Yclg0Q==}
+  hono@4.13.23:
+    resolution: {integrity: sha512-OS90dj7dcsftEEWCOef8jRbnHE5lbrOq0hNRqjSyPsOnaGZvvfof1KS05hQNb4kUOCfDq1mG3PmHoX37DMnHQg==}
     engines: {node: '>=16.9.0'}
 
   honox@0.1.63:
@@ -2331,14 +2331,14 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@hono/node-server@1.19.19(hono@4.13.22)':
+  '@hono/node-server@1.19.19(hono@4.13.23)':
     dependencies:
-      hono: 4.13.22
+      hono: 4.13.23
 
-  '@hono/vite-dev-server@0.25.3(hono@4.13.22)':
+  '@hono/vite-dev-server@0.25.3(hono@4.13.23)':
     dependencies:
-      '@hono/node-server': 1.19.19(hono@4.13.22)
-      hono: 4.13.22
+      '@hono/node-server': 1.19.19(hono@4.13.23)
+      hono: 4.13.23
       minimatch: 9.0.9
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
@@ -3165,16 +3165,16 @@ snapshots:
     dependencies:
       minimist: 1.2.8
 
-  hono@4.13.22: {}
+  hono@4.13.23: {}
 
-  honox@0.1.63(hono@4.13.22):
+  honox@0.1.63(hono@4.13.23):
     dependencies:
       '@babel/generator': 7.29.1
       '@babel/parser': 7.29.3
       '@babel/traverse': 7.29.0
       '@babel/types': 7.29.0
-      '@hono/vite-dev-server': 0.25.3(hono@4.13.22)
-      hono: 4.13.22
+      '@hono/vite-dev-server': 0.25.3(hono@4.13.23)
+      hono: 4.13.23
       jsonc-parser: 3.3.1
       precinct: 12.2.0
     optionalDependencies:
