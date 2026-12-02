@@ -3,7 +3,7 @@ import type { StorybookConfigVite } from '@storybook/builder-vite';
 import type { Plugin } from 'vite';
 // `transformWithOxc` was only added in Vite 8, so it is imported via the
 // namespace: a named `import { transformWithOxc }` would fail to link against
-// Vite 5/6/7, whereas a missing namespace member is simply `undefined`.
+// Vite 6/7, whereas a missing namespace member is simply `undefined`.
 import * as vite from 'vite';
 
 const HONO_JSX_IMPORT_SOURCE = 'hono/jsx/dom';
@@ -34,7 +34,7 @@ const getLang = (id: string): 'tsx' | 'jsx' => {
 
 // Vite 8 deprecates `transformWithEsbuild` in favour of `transformWithOxc`.
 // Prefer oxc when present (Vite 8) to silence the deprecation warning, and fall
-// back to esbuild on Vite 5/6/7 where oxc does not exist (and esbuild is not yet
+// back to esbuild on Vite 6/7 where oxc does not exist (and esbuild is not yet
 // deprecated). Both return a `{ code, map }` shape the transform hook accepts.
 const transformHonoJsx = (code: string, id: string) => {
   const filename = cleanId(id);

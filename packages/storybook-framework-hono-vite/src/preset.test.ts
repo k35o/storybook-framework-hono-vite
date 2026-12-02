@@ -91,11 +91,11 @@ describe('honoJsxPlugin transform', () => {
     });
   });
 
-  it('falls back to transformWithEsbuild when transformWithOxc is unavailable (Vite 5/6/7)', async () => {
+  it('falls back to transformWithEsbuild when transformWithOxc is unavailable (Vite 6/7)', async () => {
     const transformed = { code: 'compiled', map: null };
     const transformWithEsbuild = vi.fn().mockResolvedValue(transformed);
 
-    // Vite 5/6/7 do not export `transformWithOxc`; on a real ESM namespace the
+    // Vite 6/7 do not export `transformWithOxc`; on a real ESM namespace the
     // missing member reads as `undefined`, which is what `undefined` models here.
     const { plugin } = await importPreset({ transformWithEsbuild, transformWithOxc: undefined });
 
