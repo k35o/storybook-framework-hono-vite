@@ -2,3 +2,7 @@ storybook-framework-hono-vite@0.2.2:
   dir: packages/storybook-framework-hono-vite
   intents:
     - switch-release-automation
+storybook-framework-hono-vite@0.3.0:
+  dir: packages/storybook-framework-hono-vite
+  intents:
+    - storybook-11-support
