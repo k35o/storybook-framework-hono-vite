@@ -13,8 +13,8 @@ catalog:
   playwright: 1.65.1
   storybook: 11.0.0
   typescript: 7.0.2
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
-  vite-plus: 1.8.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
   vitest: 5.1.2
 
 overrides:
@@ -25,13 +25,6 @@ peerDependencyRules:
     - vite
   allowedVersions:
     vite: '*'
-
-# vite-plus 1.8.0 pins this tsrs. Its provenance comes from oxc-project/tsrs,
-# but tsrs's first version was a staged publish approved with 2FA, so
-# `trustPolicy: no-downgrade` rejects every later CI publish that has no
-# approver.
-trustPolicyExclude:
-  - tsrs@7.1.0-beta.tsrs4
 
 blockExoticSubdeps: true
 
