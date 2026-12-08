@@ -33,13 +33,7 @@ describe('renderToCanvas', () => {
     const canvasElement = {} as HTMLElement;
     const showException = vi.fn();
     const showMain = vi.fn();
-    const storyContext = {
-      parameters: {
-        hono: {
-          rootOptions: { identifierPrefix: 'story' },
-        },
-      },
-    };
+    const storyContext = { parameters: {} };
 
     await renderToCanvas(
       {
@@ -76,13 +70,7 @@ describe('renderToCanvas', () => {
 
     const { renderToCanvas } = await import('./render-to-canvas.js');
     const canvasElement = {} as HTMLElement;
-    const storyContext = {
-      parameters: {
-        hono: {
-          rootOptions: { identifierPrefix: 'story' },
-        },
-      },
-    };
+    const storyContext = { parameters: {} };
 
     await renderToCanvas(
       {
@@ -107,8 +95,8 @@ describe('renderToCanvas', () => {
     );
 
     expect(createRoot).toHaveBeenCalledTimes(2);
-    expect(createRoot).toHaveBeenNthCalledWith(1, canvasElement, { identifierPrefix: 'story' });
-    expect(createRoot).toHaveBeenNthCalledWith(2, canvasElement, { identifierPrefix: 'story' });
+    expect(createRoot).toHaveBeenNthCalledWith(1, canvasElement);
+    expect(createRoot).toHaveBeenNthCalledWith(2, canvasElement);
     expect(firstRoot.unmount).toHaveBeenCalledTimes(1);
     expect(secondRoot.render).toHaveBeenCalledTimes(1);
   });
