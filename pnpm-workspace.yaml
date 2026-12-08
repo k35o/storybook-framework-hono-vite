@@ -19,6 +19,10 @@ catalog:
 
 overrides:
   vite@*: 'catalog:'
+  # @hono/vite-dev-server (via honox) still allows only the vulnerable
+  # majors, which get no backported fixes
+  '@hono/vite-dev-server>@hono/node-server': ^2.1.3
+  '@hono/vite-dev-server>minimatch': ^11.0.8
 
 peerDependencyRules:
   allowAny:
