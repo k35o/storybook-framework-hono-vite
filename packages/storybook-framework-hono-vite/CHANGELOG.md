@@ -1,5 +1,38 @@
 # storybook-framework-hono-vite
 
+## 0.4.0
+
+### Minor Changes
+
+- Support Hono 5.
+
+  - Requires Hono 5: `peerDependencies.hono` is now `^5.0.0`. Stay on 0.3.x for Hono 4.
+
+- Remove `parameters.hono.rootOptions`, with the `HonoParameters` and `HonoTypes` types.
+
+  - `rootOptions` was passed to `createRoot` from `hono/jsx/dom/client`, which supports no options and only logs "createRoot options are not supported yet". Drop `parameters.hono` from your stories and previews.
+  - `HonoTypes` only added `HonoParameters` to `HonoRenderer`, so use `HonoRenderer` instead.
+
+- Stop exporting what `@storybook/react-vite` does not, ahead of 1.0.
+
+  - `INTERNAL_DEFAULT_PROJECT_ANNOTATIONS` is no longer exported. Neither Storybook nor `@storybook/addon-vitest` reads it; use `setProjectAnnotations`, `composeStory` and `composeStories`.
+  - `HonoStoryResult` is no longer exported. Use `HonoRenderer['storyResult']`.
+  - `storybook-framework-hono-vite/node` no longer exports `FrameworkOptions`. Import it from `storybook-framework-hono-vite`.
+
+- Require Vite 8.
+
+  - Requires Vite 8: `peerDependencies.vite` is now `^8.0.0`. The Hono JSX transform runs only on Vite's `transformWithOxc`, and the `transformWithEsbuild` fallback for Vite 6 and 7 is gone. Stay on 0.3.x for Vite 6 or 7.
+
+### Patch Changes
+
+- Depend on `@storybook/builder-vite` `^11.0.0` instead of exactly 11.0.0. With the pinned version, `storybook doctor` reported the package as incompatible with every Storybook release after 11.0.0.
+
+- Make `definePreview` create a CSF Factories (CSF 4) preview, so stories can be written with `preview.meta()` and `meta.story()` ([#250](https://github.com/k35o/storybook-framework-hono-vite/issues/250)). It used to return its input unchanged: `preview.meta` was undefined, and since Storybook reads a `definePreview` preview through its composed annotations alone, every story lost the Hono renderer.
+
+  - The preview includes the Hono renderer annotations. List the addons whose preview annotations you use in its `addons`, such as `addons: [addonA11y()]`: a CSF Factories preview does not load them from `main.ts`.
+
+- Add HonoX and the Storybook integration catalog keyword to the package metadata, and document HonoX setup and the current limitations in the README.
+
 ## 0.3.0
 
 ### Minor Changes

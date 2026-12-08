@@ -6,3 +6,13 @@ storybook-framework-hono-vite@0.3.0:
   dir: packages/storybook-framework-hono-vite
   intents:
     - storybook-11-support
+storybook-framework-hono-vite@0.4.0:
+  dir: packages/storybook-framework-hono-vite
+  intents:
+    - builder-vite-range
+    - csf-factories-preview
+    - hono-5-support
+    - honox-discoverability
+    - remove-root-options
+    - trim-public-exports
+    - vite-8-only
