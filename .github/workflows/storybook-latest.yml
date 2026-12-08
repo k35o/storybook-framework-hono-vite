@@ -1,0 +1,52 @@
+name: Storybook latest
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: package.json
+          cache: pnpm
+
+      # Lifts minimumReleaseAge: the job exists to catch a minor release that
+      # breaks the storybook/internal imports before Renovate proposes it.
+      - name: Update Storybook to its newest minor
+        run: |
+          sed -i -E \
+            -e "s/^(  '?(storybook|@storybook\/addon-[a-z0-9-]+)'?): ([0-9][^ ]*)$/\1: ^\3/" \
+            -e 's/^minimumReleaseAge: .*/minimumReleaseAge: 0/' \
+            pnpm-workspace.yaml
+          pnpm update -r storybook '@storybook/*'
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Install Playwright browser
+        run: pnpm --filter example-basic exec playwright install --with-deps chromium
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm test
