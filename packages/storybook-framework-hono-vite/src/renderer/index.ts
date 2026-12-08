@@ -64,7 +64,7 @@ type ComponentProps<TComponent> = TComponent extends (...args: infer TArgs) => u
     : Record<string, never>
   : never;
 
-export type HonoStoryResult = HonoJSX.Element | null;
+type HonoStoryResult = HonoJSX.Element | null;
 
 export interface HonoRenderer extends WebRenderer {
   component: AnyComponent;
@@ -119,7 +119,7 @@ const globalProjectAnnotations = () =>
   (globalThis as { globalProjectAnnotations?: ProjectAnnotations<HonoRenderer> })
     .globalProjectAnnotations;
 
-export const INTERNAL_DEFAULT_PROJECT_ANNOTATIONS = composeConfigs([
+const INTERNAL_DEFAULT_PROJECT_ANNOTATIONS = composeConfigs([
   entryPreview,
 ]) as NormalizedProjectAnnotations<HonoRenderer>;
 
