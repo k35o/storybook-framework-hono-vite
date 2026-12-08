@@ -1,18 +1,26 @@
 # storybook-framework-hono-vite
 
-`storybook-framework-hono-vite` is a Storybook framework package for rendering Hono JSX components with the Vite builder.
+A Storybook framework for components written in Hono JSX, such as the components and islands of a HonoX app. Stories render in the browser with `hono/jsx/dom`, on top of Storybook's Vite builder.
 
-## Status
+This is a community project and is not affiliated with the Hono or Storybook teams.
 
-This package focuses on the core Storybook canvas flow:
+## Features
 
-- Hono JSX stories rendered with `hono/jsx/dom/client`
-- Vite builder preset for local `.jsx` / `.tsx` files
-- CSF `Meta` / `StoryObj` typing for Hono function components
+- Renders Hono JSX components and HonoX islands with `hono/jsx/dom/client`
+- Compiles local `.jsx` / `.tsx` files with the Hono JSX runtime, with no extra Vite config
+- `Meta` / `StoryObj` types for Hono function components
 - CSF Factories (CSF 4) via `definePreview`, `preview.meta()` and `meta.story()`
-- Portable stories helpers via `composeStory` / `composeStories`
+- Play functions, `storybook/test` and `@storybook/addon-vitest`
+- Portable stories via `composeStory` / `composeStories`
 
-The initial version does not try to replicate the React-specific docs renderer stack from `@storybook/react`.
+## Requirements
+
+| Package   | Version      |
+| --------- | ------------ |
+| storybook | 11           |
+| hono      | 5            |
+| vite      | 6.3+, 7 or 8 |
+| Node.js   | 22.12+       |
 
 ## Install
 
@@ -116,8 +124,23 @@ const meta = preview.meta({
 export const Primary = meta.story();
 ```
 
-## Notes
+## Use with HonoX
 
-- Story files and local source files are transformed to use `hono/jsx/dom`.
-- Storybook manager UI and addon UI stay on Storybook's own runtime.
-- If you rely on React-only docs behavior, you will need extra renderer work on top of this package.
+Storybook loads your app's `vite.config.ts`. Load the `honox()` plugin only for the app: with it, stories fail to load. Storybook sets `STORYBOOK=true` and Vitest sets `VITEST=true`, so gate the plugin on them.
+
+```ts
+const isAppRuntime = process.env.STORYBOOK !== 'true' && process.env.VITEST !== 'true';
+
+export default defineConfig({
+  plugins: isAppRuntime ? [honox()] : [],
+});
+```
+
+## Limitations
+
+Stories render on the client with `hono/jsx/dom`, not with Hono's server renderer.
+
+- Async components and server-only APIs such as `useRequestContext()` do not render. Write stories for a synchronous component that takes the data as props.
+- There is no docgen, so Controls are inferred from the values in `args`. Give each prop you want to control a value in `args`.
+- `hono/css` needs `<Style />` in the canvas. Render `<Style />` from `hono/css` in a decorator.
+- The React-specific docs features of `@storybook/react` are not reproduced.

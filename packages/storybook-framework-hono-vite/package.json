@@ -1,11 +1,14 @@
 {
   "name": "storybook-framework-hono-vite",
   "version": "0.3.0",
-  "description": "Storybook framework for Hono JSX with the Vite builder",
+  "description": "Storybook framework for Hono JSX and HonoX components, built on the Vite builder",
   "keywords": [
     "hono",
+    "hono-jsx",
+    "honox",
     "jsx",
     "storybook",
+    "storybook-addon",
     "storybook-framework",
     "vite"
   ],
