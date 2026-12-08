@@ -4,9 +4,7 @@ import { playwright } from '@vitest/browser-playwright';
 import honox from 'honox/vite';
 import { defineConfig } from 'vite-plus';
 
-const isStorybook = process.env.STORYBOOK === 'true';
 const isVitest = process.env.VITEST === 'true';
-const isAppRuntime = !isStorybook && !isVitest;
 
 export default defineConfig({
   fmt: {
@@ -15,7 +13,9 @@ export default defineConfig({
   staged: {
     '*.{js,ts,cjs,mjs,jsx,tsx,json,jsonc}': 'vp check --fix',
   },
-  plugins: isAppRuntime ? [honox()] : [],
+  // Storybook removes honox() itself, but Vitest runs the stories with this config as it is, where
+  // the dev server of honox() takes over the requests for the test files.
+  plugins: isVitest ? [] : [honox()],
   test: isVitest
     ? {
         globals: true,

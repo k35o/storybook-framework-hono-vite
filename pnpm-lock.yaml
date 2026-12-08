@@ -300,6 +300,9 @@ importers:
       hono:
         specifier: 'catalog:'
         version: 5.0.0
+      honox:
+        specifier: 'catalog:'
+        version: 0.1.63(hono@5.0.0)
       playwright:
         specifier: 'catalog:'
         version: 1.65.1
