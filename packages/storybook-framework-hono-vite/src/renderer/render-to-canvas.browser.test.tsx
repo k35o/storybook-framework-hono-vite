@@ -75,6 +75,15 @@ describe('renderToCanvas', () => {
     expect(showException).not.toHaveBeenCalled();
   });
 
+  it('shows the exception instead of the main view when the story throws', async () => {
+    const error = new Error('broken');
+
+    const { showMain, showException } = await renderStory(createCanvas(), brokenStory(error));
+
+    expect(showException).toHaveBeenCalledWith(error);
+    expect(showMain).not.toHaveBeenCalled();
+  });
+
   it('rethrows the error of a portable story', async () => {
     const error = new Error('broken');
 

@@ -1,6 +1,7 @@
-import type { Child, JSXNode } from 'hono/jsx';
-import { ErrorBoundary, createElement } from 'hono/jsx/dom';
+import type { Child } from 'hono/jsx';
+import { ErrorBoundary, flushSync } from 'hono/jsx/dom';
 import { createRoot, type Root } from 'hono/jsx/dom/client';
+import { Fragment, jsx } from 'hono/jsx/dom/jsx-runtime';
 import type { RenderToCanvas } from 'storybook/internal/types';
 import type { HonoRenderer } from './index.js';
 
@@ -39,28 +40,48 @@ export const renderToCanvas: RenderToCanvas<HonoRenderer> = async (
   canvasElement,
 ) => {
   const root = getRoot(canvasElement, forceRemount);
+  // Portable stories render without the ErrorBoundary, so that a test fails on a rendering error.
+  const isPortableStory = storyContext.parameters.__isPortableStory === true;
+  let failed = false;
+  let thrown: { error: unknown } | undefined;
 
-  try {
-    const storyResult = unboundStoryFn(storyContext) as Child;
+  // Only the first render of a root is synchronous; flushSync applies later ones before returning.
+  // The error is rethrown outside flushSync, which would leave its update queue open and stop every
+  // later update.
+  flushSync(() => {
+    try {
+      const storyResult = unboundStoryFn(storyContext) as Child;
 
-    root.render(
-      createElement(
-        ErrorBoundary as unknown as (props: Record<string, unknown>) => JSXNode,
-        {
-          key: storyContext.id,
-          fallback: null,
-          onError: (error: unknown) => {
-            showException(toError(error));
-          },
-        },
-        storyResult,
-      ),
-    );
+      root.render(
+        isPortableStory
+          ? storyResult
+          : jsx(
+              ErrorBoundary,
+              {
+                // An empty fragment rather than null: Hono rethrows the error when the fallback is
+                // falsy.
+                fallback: jsx(Fragment, {}),
+                onError: (error: unknown) => {
+                  failed = true;
+                  showException(toError(error));
+                },
+                children: storyResult,
+              },
+              storyContext.id,
+            ),
+      );
+    } catch (error) {
+      thrown = { error };
+    }
+  });
 
+  if (thrown) {
+    showException(toError(thrown.error));
+    throw thrown.error;
+  }
+
+  if (!failed) {
     showMain();
-  } catch (error) {
-    showException(toError(error));
-    throw error;
   }
 
   return async () => {
