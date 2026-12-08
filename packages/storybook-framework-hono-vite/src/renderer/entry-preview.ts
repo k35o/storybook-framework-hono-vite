@@ -1,7 +1,7 @@
-import { flushSync } from 'hono/jsx/dom';
 import { enhanceArgTypes } from 'storybook/internal/docs-tools';
 import { configure } from 'storybook/test';
 import { applyDecorators } from './apply-decorators.js';
+import { safeFlushSync } from './flush-sync.js';
 import { mount } from './mount.js';
 import { render } from './render.js';
 import { renderToCanvas } from './render-to-canvas.js';
@@ -17,13 +17,7 @@ export const parameters = {
 
 export const beforeAll = () => {
   configure({
-    eventWrapper: (callback) => {
-      let result: unknown;
-      flushSync(() => {
-        result = callback();
-      });
-      return result;
-    },
+    eventWrapper: safeFlushSync,
   });
 };
 
