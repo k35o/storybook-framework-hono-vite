@@ -24,7 +24,6 @@ const importPreset = async (viteMock: Record<string, unknown>) => {
 describe('viteFinal', () => {
   it('merges the required Hono optimizeDeps entries', async () => {
     const { applyViteFinal } = await importPreset({
-      transformWithEsbuild: vi.fn(),
       transformWithOxc: vi.fn(),
     });
 
@@ -48,7 +47,6 @@ describe('viteFinal', () => {
 
   it('prepends the Hono JSX plugin ahead of existing plugins', async () => {
     const { applyViteFinal } = await importPreset({
-      transformWithEsbuild: vi.fn(),
       transformWithOxc: vi.fn(),
     });
 
@@ -68,17 +66,15 @@ describe('viteFinal', () => {
 });
 
 describe('honoJsxPlugin transform', () => {
-  it('prefers transformWithOxc with the Hono JSX runtime settings on Vite 8', async () => {
+  it('compiles TSX with oxc using the Hono JSX runtime', async () => {
     const transformed = { code: 'compiled', map: null };
     const transformWithOxc = vi.fn().mockResolvedValue(transformed);
-    const transformWithEsbuild = vi.fn();
 
-    const { plugin } = await importPreset({ transformWithEsbuild, transformWithOxc });
+    const { plugin } = await importPreset({ transformWithOxc });
 
     const result = await plugin.transform('const view = <div />;', '/tmp/view.tsx?story');
 
     expect(result).toBe(transformed);
-    expect(transformWithEsbuild).not.toHaveBeenCalled();
     expect(transformWithOxc).toHaveBeenCalledWith('const view = <div />;', '/tmp/view.tsx', {
       lang: 'tsx',
       sourceType: 'module',
@@ -91,38 +87,11 @@ describe('honoJsxPlugin transform', () => {
     });
   });
 
-  it('falls back to transformWithEsbuild when transformWithOxc is unavailable (Vite 6/7)', async () => {
-    const transformed = { code: 'compiled', map: null };
-    const transformWithEsbuild = vi.fn().mockResolvedValue(transformed);
-
-    // Vite 6/7 do not export `transformWithOxc`; on a real ESM namespace the
-    // missing member reads as `undefined`, which is what `undefined` models here.
-    const { plugin } = await importPreset({ transformWithEsbuild, transformWithOxc: undefined });
-
-    const result = await plugin.transform('const view = <div />;', '/tmp/view.tsx?story');
-
-    expect(result).toBe(transformed);
-    expect(transformWithEsbuild).toHaveBeenCalledWith('const view = <div />;', '/tmp/view.tsx', {
-      jsx: 'automatic',
-      jsxImportSource: 'hono/jsx/dom',
-      loader: 'tsx',
-      sourcemap: true,
-      target: 'esnext',
-      tsconfigRaw: {
-        compilerOptions: {
-          jsx: 'react-jsx',
-          jsxImportSource: 'hono/jsx/dom',
-        },
-      },
-    });
-  });
-
   it('uses the jsx lang for .jsx sources', async () => {
     const transformed = { code: 'compiled-jsx', map: null };
     const transformWithOxc = vi.fn().mockResolvedValue(transformed);
-    const transformWithEsbuild = vi.fn();
 
-    const { plugin } = await importPreset({ transformWithEsbuild, transformWithOxc });
+    const { plugin } = await importPreset({ transformWithOxc });
 
     const result = await plugin.transform('const view = <div />;', '/tmp/view.jsx');
 
@@ -142,14 +111,12 @@ describe('honoJsxPlugin transform', () => {
 
   it('ignores files from node_modules', async () => {
     const transformWithOxc = vi.fn();
-    const transformWithEsbuild = vi.fn();
 
-    const { plugin } = await importPreset({ transformWithEsbuild, transformWithOxc });
+    const { plugin } = await importPreset({ transformWithOxc });
 
     await expect(
       plugin.transform('const view = <div />;', '/tmp/node_modules/pkg/view.tsx'),
     ).resolves.toBeNull();
     expect(transformWithOxc).not.toHaveBeenCalled();
-    expect(transformWithEsbuild).not.toHaveBeenCalled();
   });
 });
