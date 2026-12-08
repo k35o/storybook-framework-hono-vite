@@ -2,6 +2,7 @@ import { createRoute } from 'honox/factory';
 import { Badge } from '../components/badge';
 import { MetricCard } from '../components/metric-card';
 import { SectionFrame } from '../components/section-frame';
+import { TodoFilter } from '../components/todo-filter';
 import { TodoItem } from '../components/todo-item';
 import TodoList from '../islands/todo-list';
 import { sampleTodoPageData } from '../lib/data';
@@ -11,6 +12,16 @@ export default createRoute((c) => {
   const { subtitle, tasks, title } = sampleTodoPageData;
   const completeCount = tasks.filter((task) => task.completed).length;
   const activeCount = tasks.length - completeCount;
+  const filter = c.req.query('filter');
+  const visibleTasks = tasks.filter((task) => {
+    if (filter === 'active') {
+      return !task.completed;
+    }
+    if (filter === 'completed') {
+      return task.completed;
+    }
+    return true;
+  });
 
   return c.render(
     <main style={shellStyle}>
@@ -69,8 +80,9 @@ export default createRoute((c) => {
           description="Server-rendered snapshot. The island below hydrates it on the client."
           title="Todo list"
         >
+          <TodoFilter />
           <div style={{ display: 'grid', gap: '0.75rem' }}>
-            {tasks.map((task) => (
+            {visibleTasks.map((task) => (
               <TodoItem key={task.id} task={task} />
             ))}
           </div>
