@@ -16,3 +16,13 @@ storybook-framework-hono-vite@0.4.0:
     - remove-root-options
     - trim-public-exports
     - vite-8-only
+storybook-framework-hono-vite@0.5.0:
+  dir: packages/storybook-framework-hono-vite
+  intents:
+    - flush-event-updates
+    - hono-css-style-sheet
+    - hooks-in-stories
+    - inline-docs-stories
+    - remove-honox-plugins
+    - report-render-errors-once
+    - request-context

@@ -1,5 +1,25 @@
 # storybook-framework-hono-vite
 
+## 0.5.0
+
+### Minor Changes
+
+- Apply the Hono updates caused by a `storybook/test` event before the event call returns, so a play function can assert on the DOM right after `fireEvent` or `userEvent`.
+
+- Add the style sheet of `hono/css` to the preview, so components styled with `css` need no `<Style />` in a decorator.
+
+- Render the story function and each decorator as a Hono component, so Hono hooks such as `useState` work in `render` and in decorators.
+
+- Render stories inline in docs pages, as `@storybook/react` does, instead of in iframes 100px high by default.
+
+- Remove the plugins of `honox()` from the Vite config of Storybook, so `storybook dev` and `storybook build` work with a `vite.config` that adds `honox()`. Vitest runs the stories with the `vite.config` as it is, so leave `honox()` out there.
+
+- Add `parameters.hono.request`, a URL or a `Request` whose context `useRequestContext()` from `hono/jsx-renderer` returns in the story and its decorators. `HonoParameters` and `HonoTypes` type it in CSF Factories.
+
+### Patch Changes
+
+- Report an error thrown while rendering a story once, without rejecting the render, and apply a re-render before the render resolves.
+
 ## 0.4.0
 
 ### Minor Changes
