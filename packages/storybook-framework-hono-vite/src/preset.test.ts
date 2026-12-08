@@ -1,3 +1,4 @@
+import honox from 'honox/vite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 type HonoJsxPlugin = {
@@ -65,6 +66,24 @@ describe('viteFinal', () => {
     expect(config.plugins).toHaveLength(2);
     expect(plugin.name).toBe('storybook-framework-hono-vite:hono-jsx');
     expect(config.plugins?.[1]).toEqual({ name: 'existing-plugin' });
+  });
+
+  it('removes the plugins of honox()', async () => {
+    const { applyViteFinal } = await importPreset({
+      transformWithOxc: vi.fn(),
+    });
+
+    const config = await applyViteFinal(
+      {
+        plugins: [honox(), { name: 'existing-plugin' }],
+      } as never,
+      {} as never,
+    );
+
+    expect(config.plugins?.flat()).toEqual([
+      expect.objectContaining({ name: 'storybook-framework-hono-vite:hono-jsx' }),
+      { name: 'existing-plugin' },
+    ]);
   });
 });
 

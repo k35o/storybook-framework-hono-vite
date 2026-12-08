@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import type { StorybookConfigVite } from '@storybook/builder-vite';
+import { withoutVitePlugins, type StorybookConfigVite } from '@storybook/builder-vite';
 import { transformWithOxc, type Plugin } from 'vite';
 
 const HONO_JSX_IMPORT_SOURCE = 'hono/jsx/dom';
@@ -55,6 +55,15 @@ const honoJsxPlugin = (): Plugin => {
   };
 };
 
+const HONOX_PLUGIN_NAMES = [
+  'honox-vite-config',
+  '@hono/vite-dev-server',
+  'transform-island-components',
+  'inject-importing-islands',
+  'restart-on-add-unlink',
+  'honox-vite-client',
+];
+
 const mergeIncludes = (values: string[] = []) =>
   Array.from(
     new Set([
@@ -80,6 +89,6 @@ export const viteFinal: StorybookConfigVite['viteFinal'] = async (config) => {
       ...config.optimizeDeps,
       include: mergeIncludes(config.optimizeDeps?.include),
     },
-    plugins: [honoJsxPlugin(), ...(config.plugins ?? [])],
+    plugins: [honoJsxPlugin(), ...(await withoutVitePlugins(config.plugins, HONOX_PLUGIN_NAMES))],
   };
 };
