@@ -53,4 +53,13 @@ describe('definePreview', () => {
       meta.story({ args: { label: 'Hello' } }).composed.args.label,
     ).toEqualTypeOf<string>();
   });
+
+  it('types parameters.hono.request as a URL or a Request', () => {
+    const meta = definePreview({}).meta({ component: Greeting, args: { label: 'Hello' } });
+
+    meta.story({ parameters: { hono: { request: '/posts/1' } } });
+    meta.story({ parameters: { hono: { request: new Request('https://example.com/') } } });
+    // @ts-expect-error `request` is a URL string, a URL or a Request.
+    meta.story({ parameters: { hono: { request: 1 } } });
+  });
 });

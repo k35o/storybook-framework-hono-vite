@@ -1,4 +1,5 @@
 import { useState } from 'hono/jsx/dom';
+import { useRequestContext } from 'hono/jsx-renderer';
 import type { LegacyStoryFn } from 'storybook/internal/types';
 import { configure, fireEvent, getConfig, within } from 'storybook/test';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -25,7 +26,7 @@ const createCanvas = () => {
 const renderStory = async (
   canvasElement: HTMLElement,
   story: LegacyStoryFn<HonoRenderer>,
-  { forceRemount = false, portable = false } = {},
+  { forceRemount = false, parameters = {} }: { forceRemount?: boolean; parameters?: object } = {},
 ) => {
   const showMain = vi.fn();
   const showException = vi.fn();
@@ -37,7 +38,7 @@ const renderStory = async (
       storyContext: {
         id: 'example--default',
         args: {},
-        parameters: portable ? { __isPortableStory: true } : {},
+        parameters,
       },
       unboundStoryFn: story,
     } as never,
@@ -88,9 +89,11 @@ describe('renderToCanvas', () => {
   it('rethrows the error of a portable story', async () => {
     const error = new Error('broken');
 
-    await expect(renderStory(createCanvas(), brokenStory(error), { portable: true })).rejects.toBe(
-      error,
-    );
+    await expect(
+      renderStory(createCanvas(), brokenStory(error), {
+        parameters: { __isPortableStory: true },
+      }),
+    ).rejects.toBe(error);
   });
 
   it('lets the story function use Hono hooks', async () => {
@@ -142,6 +145,70 @@ describe('renderToCanvas', () => {
     await teardown?.();
 
     expect(canvas.textContent).toBe('');
+  });
+});
+
+describe('parameters.hono.request', () => {
+  const RequestUrl = () => {
+    const c = useRequestContext();
+
+    return (
+      <p>
+        {c.req.url} {c.req.path} {c.req.query('q')}
+      </p>
+    );
+  };
+
+  it('gives useRequestContext() a URL string resolved against http://localhost', async () => {
+    const canvas = createCanvas();
+
+    await renderStory(canvas, () => <RequestUrl />, {
+      parameters: { hono: { request: '/posts/1?q=hono' } },
+    });
+
+    expect(canvas.textContent).toBe('http://localhost/posts/1?q=hono /posts/1 hono');
+  });
+
+  it('gives useRequestContext() the given Request', async () => {
+    const canvas = createCanvas();
+    const Language = () => <p>{useRequestContext().req.header('accept-language')}</p>;
+
+    await renderStory(canvas, () => <Language />, {
+      parameters: {
+        hono: {
+          request: new Request('https://example.com/', { headers: { 'accept-language': 'ja' } }),
+        },
+      },
+    });
+
+    expect(canvas.textContent).toBe('ja');
+  });
+
+  it('lets decorators use the request context', async () => {
+    const canvas = createCanvas();
+    const withPath: Decorator = (Story) => (
+      <div>
+        {useRequestContext().req.path}:<Story />
+      </div>
+    );
+
+    await renderStory(
+      canvas,
+      entryPreview.applyDecorators(() => <p>story</p>, [withPath]),
+      { parameters: { hono: { request: '/about' } } },
+    );
+
+    expect(canvas.textContent).toBe('/about:story');
+  });
+
+  it('rejects a request that is neither a URL nor a Request', async () => {
+    await expect(
+      renderStory(createCanvas(), () => <RequestUrl />, {
+        parameters: { hono: { request: 1 } },
+      }),
+    ).rejects.toThrow(
+      new TypeError('parameters.hono.request must be a URL string, a URL or a Request.'),
+    );
   });
 });
 

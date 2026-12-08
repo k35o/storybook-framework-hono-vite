@@ -72,6 +72,20 @@ export interface HonoRenderer extends WebRenderer {
   mount: (ui?: HonoStoryResult) => Promise<Canvas>;
 }
 
+export interface HonoParameters {
+  hono?: {
+    /**
+     * The request whose context `useRequestContext()` from `hono/jsx-renderer` returns. A URL
+     * string is resolved against `http://localhost`.
+     */
+    request?: string | URL | Request;
+  };
+}
+
+export interface HonoTypes extends HonoRenderer {
+  parameters: HonoParameters;
+}
+
 export type Meta<TCmpOrArgs = Args> = [TCmpOrArgs] extends [AnyComponent]
   ? ComponentAnnotations<HonoRenderer, ComponentProps<TCmpOrArgs>>
   : ComponentAnnotations<HonoRenderer, TCmpOrArgs>;

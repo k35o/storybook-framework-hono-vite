@@ -40,8 +40,11 @@ describe('viteFinal', () => {
     expect(config.optimizeDeps?.include).toEqual([
       'custom-dep',
       'hono/jsx/dom',
+      'hono',
+      'hono/jsx-renderer',
       'hono/jsx/dom/client',
       'hono/jsx/dom/jsx-runtime',
+      'hono/utils/url',
     ]);
   });
 

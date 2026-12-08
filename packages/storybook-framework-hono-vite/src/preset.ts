@@ -57,7 +57,15 @@ const honoJsxPlugin = (): Plugin => {
 
 const mergeIncludes = (values: string[] = []) =>
   Array.from(
-    new Set([...values, 'hono/jsx/dom', 'hono/jsx/dom/client', 'hono/jsx/dom/jsx-runtime']),
+    new Set([
+      ...values,
+      'hono',
+      'hono/jsx-renderer',
+      'hono/jsx/dom',
+      'hono/jsx/dom/client',
+      'hono/jsx/dom/jsx-runtime',
+      'hono/utils/url',
+    ]),
   );
 
 export const core = {

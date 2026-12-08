@@ -20,7 +20,7 @@ import type {
   StoryAnnotations,
 } from 'storybook/internal/types';
 import * as entryPreview from './entry-preview.js';
-import type { HonoRenderer } from './index.js';
+import type { HonoTypes } from './index.js';
 
 /**
  * Creates the preview of a CSF Factories (CSF 4) project. Default-export it from
@@ -30,18 +30,18 @@ import type { HonoRenderer } from './index.js';
  * annotations you use, such as `addons: [addonA11y()]`.
  */
 export function definePreview<Addons extends PreviewAddonEntry[] = []>(
-  input: { addons?: Addons } & ProjectAnnotations<HonoRenderer & InferTypes<Addons>>,
-): HonoPreview<HonoRenderer & InferTypes<Addons>> {
+  input: { addons?: Addons } & ProjectAnnotations<HonoTypes & InferTypes<Addons>>,
+): HonoPreview<HonoTypes & InferTypes<Addons>> {
   // `entryPreview` adds no types, so the addons are typed by the user's addons alone. The base
   // preview types `meta()` for any renderer; `HonoPreview` only narrows its input to Hono components.
   return definePreviewBase({
     ...input,
     addons: [entryPreview, ...(input.addons ?? [])] as PreviewAddon<InferTypes<Addons>>[],
-  }) as HonoPreview<HonoRenderer & InferTypes<Addons>>;
+  }) as HonoPreview<HonoTypes & InferTypes<Addons>>;
 }
 
 export interface HonoPreview<T extends AddonTypes> extends Omit<
-  CsfPreview<HonoRenderer & T>,
+  CsfPreview<HonoTypes & T>,
   'meta' | 'type'
 > {
   /** Adds types to the metas created from the returned preview, such as args no component has. */
@@ -49,14 +49,14 @@ export interface HonoPreview<T extends AddonTypes> extends Omit<
 
   meta<
     TArgs extends Args,
-    Decorators extends DecoratorFunction<HonoRenderer & T, any>,
+    Decorators extends DecoratorFunction<HonoTypes & T, any>,
     TMetaArgKeys extends PropertyKey = never,
   >(
     meta: {
-      render?: ArgsStoryFn<HonoRenderer & T, TArgs & T['args']>;
+      render?: ArgsStoryFn<HonoTypes & T, TArgs & T['args']>;
       component?: (props: TArgs) => unknown;
-    } & MetaInput<HonoRenderer & T, TArgs, Decorators, TMetaArgKeys>,
-  ): HonoMeta<MetaTypes<HonoRenderer & T, TArgs, Decorators, TMetaArgKeys>, TMetaArgKeys>;
+    } & MetaInput<HonoTypes & T, TArgs, Decorators, TMetaArgKeys>,
+  ): HonoMeta<MetaTypes<HonoTypes & T, TArgs, Decorators, TMetaArgKeys>, TMetaArgKeys>;
 }
 
 /**
@@ -64,19 +64,19 @@ export interface HonoPreview<T extends AddonTypes> extends Omit<
  * required args must be set by each story.
  */
 export interface HonoMeta<
-  T extends HonoRenderer,
+  T extends HonoTypes,
   TMetaArgKeys extends PropertyKey = never,
 > extends CsfMeta<T, TMetaArgKeys> {
   /** Creates a story whose `render` reads no args, so it needs none of the required args. */
   story<
     TInput extends
-      | (() => HonoRenderer['storyResult'])
+      | (() => HonoTypes['storyResult'])
       | (StoryAnnotations<T, T['args']> & {
-          render: () => HonoRenderer['storyResult'];
+          render: () => HonoTypes['storyResult'];
         }),
   >(
     story: TInput,
-  ): CsfStory<T, TInput extends () => HonoRenderer['storyResult'] ? { render: TInput } : TInput>;
+  ): CsfStory<T, TInput extends () => HonoTypes['storyResult'] ? { render: TInput } : TInput>;
 
   story<TInput extends StoryAnnotations<T, T['args'], StoryArgs<T['args'], TMetaArgKeys>>>(
     story: TInput,
