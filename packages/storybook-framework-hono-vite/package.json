@@ -62,7 +62,7 @@
     "check:write": "vp check --fix"
   },
   "dependencies": {
-    "@storybook/builder-vite": "catalog:"
+    "@storybook/builder-vite": "^11.0.0"
   },
   "devDependencies": {
     "@types/node": "catalog:",

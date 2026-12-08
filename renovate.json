@@ -22,6 +22,12 @@
     {
       "matchPackageNames": ["/^node$/"],
       "groupName": "node dependencies"
+    },
+    {
+      "description": "公開するパッケージの dependencies は範囲で残す。固定すると利用者の Storybook とバージョンがずれ、storybook doctor が非互換と判定する",
+      "matchFileNames": ["packages/storybook-framework-hono-vite/package.json"],
+      "matchDepTypes": ["dependencies"],
+      "rangeStrategy": "update-lockfile"
     }
   ]
 }

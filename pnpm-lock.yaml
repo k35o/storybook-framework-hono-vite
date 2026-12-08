@@ -189,9 +189,6 @@ catalogs:
     '@storybook/addon-vitest':
       specifier: 11.0.0
       version: 11.0.0
-    '@storybook/builder-vite':
-      specifier: 11.0.0
-      version: 11.0.0
     '@types/node':
       specifier: 26.6.11
       version: 26.6.11
@@ -285,7 +282,7 @@ importers:
   packages/storybook-framework-hono-vite:
     dependencies:
       '@storybook/builder-vite':
-        specifier: 'catalog:'
+        specifier: ^11.0.0
         version: 11.0.0(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(tsrs@7.1.0-beta.tsrs7)(typescript@7.0.2))(storybook@11.0.0(react@19.3.1))
     devDependencies:
       '@types/node':
