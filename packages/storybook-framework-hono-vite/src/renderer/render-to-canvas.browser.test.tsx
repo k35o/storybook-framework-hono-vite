@@ -26,7 +26,17 @@ const createCanvas = () => {
 const renderStory = async (
   canvasElement: HTMLElement,
   story: LegacyStoryFn<HonoRenderer>,
-  { forceRemount = false, parameters = {} }: { forceRemount?: boolean; parameters?: object } = {},
+  {
+    forceRemount = false,
+    parameters = {},
+    component,
+    originalStoryFn = story,
+  }: {
+    forceRemount?: boolean;
+    parameters?: object;
+    component?: unknown;
+    originalStoryFn?: unknown;
+  } = {},
 ) => {
   const showMain = vi.fn();
   const showException = vi.fn();
@@ -39,6 +49,8 @@ const renderStory = async (
         id: 'example--default',
         args: {},
         parameters,
+        component,
+        originalStoryFn,
       },
       unboundStoryFn: story,
     } as never,
@@ -145,6 +157,67 @@ describe('renderToCanvas', () => {
     await teardown?.();
 
     expect(canvas.textContent).toBe('');
+  });
+});
+
+describe('async stories', () => {
+  const PostList = async () => {
+    const posts = await Promise.resolve(['first']);
+
+    return (
+      <ul>
+        {posts.map((post) => (
+          <li>{post}</li>
+        ))}
+      </ul>
+    );
+  };
+
+  it('explains a rendering error of an async component', async () => {
+    const { showException } = await renderStory(createCanvas(), () => <PostList />, {
+      component: PostList,
+    });
+
+    const [error] = showException.mock.lastCall ?? [];
+    expect(error).toEqual(
+      new Error(
+        'Rendering failed, and PostList is an async component, which Hono cannot render in the browser. Load its data in the loaders of the story and pass it as props to a sync component instead.',
+      ),
+    );
+    expect(error.cause).toBeInstanceOf(Error);
+  });
+
+  it('explains a rendering error of an async render function', async () => {
+    const render = async () => <p>{await Promise.resolve('loaded')}</p>;
+
+    const { showException } = await renderStory(createCanvas(), render);
+
+    expect(showException.mock.lastCall?.[0]).toEqual(
+      new Error(
+        'Rendering failed, and the render function of the story is async, which Hono cannot render in the browser. Load the data in the loaders of the story and read it from `context.loaded` instead.',
+      ),
+    );
+  });
+
+  it('rethrows the explained error of a portable story', async () => {
+    await expect(
+      renderStory(createCanvas(), () => <PostList />, {
+        component: PostList,
+        parameters: { __isPortableStory: true },
+      }),
+    ).rejects.toThrow('PostList is an async component');
+  });
+
+  it('renders a sync render function in the story of an async component', async () => {
+    const canvas = createCanvas();
+
+    const { showMain, showException } = await renderStory(canvas, () => <p>view</p>, {
+      component: PostList,
+    });
+
+    expect(canvas.textContent).toBe('view');
+    expect(showMain).toHaveBeenCalledOnce();
+    expect(showException).not.toHaveBeenCalled();
   });
 });
 
