@@ -4,7 +4,7 @@ import { createRoot, type Root } from 'hono/jsx/dom/client';
 import { Fragment, jsx } from 'hono/jsx/dom/jsx-runtime';
 import { RequestContext } from 'hono/jsx-renderer';
 import { getPath } from 'hono/utils/url';
-import type { RenderToCanvas } from 'storybook/internal/types';
+import type { RenderToCanvas, StoryContext } from 'storybook/internal/types';
 import { safeFlushSync } from './flush-sync.js';
 import type { HonoRenderer } from './index.js';
 
@@ -20,6 +20,29 @@ const toError = (error: unknown) => {
   }
 
   return new Error('Unknown Hono render error');
+};
+
+const AsyncFunction = (async () => {}).constructor;
+
+const explainAsyncStory = (
+  error: unknown,
+  { component, originalStoryFn }: StoryContext<HonoRenderer>,
+) => {
+  if (originalStoryFn instanceof AsyncFunction) {
+    return new Error(
+      'Rendering failed, and the render function of the story is async, which Hono cannot render in the browser. Load the data in the loaders of the story and read it from `context.loaded` instead.',
+      { cause: error },
+    );
+  }
+
+  if (component instanceof AsyncFunction) {
+    return new Error(
+      `Rendering failed, and ${component.name || 'the component of the story'} is an async component, which Hono cannot render in the browser. Load its data in the loaders of the story and pass it as props to a sync component instead.`,
+      { cause: error },
+    );
+  }
+
+  return error;
 };
 
 const toRequest = (request: unknown) => {
@@ -75,26 +98,30 @@ export const renderToCanvas: RenderToCanvas<HonoRenderer> = async (
         });
 
   // Only the first render of a root is synchronous; flushSync applies later ones before returning.
-  safeFlushSync(() => {
-    root.render(
-      isPortableStory
-        ? story
-        : jsx(
-            ErrorBoundary,
-            {
-              // An empty fragment rather than null: Hono rethrows the error when the fallback is
-              // falsy.
-              fallback: jsx(Fragment, {}),
-              onError: (error: unknown) => {
-                failed = true;
-                showException(toError(error));
+  try {
+    safeFlushSync(() => {
+      root.render(
+        isPortableStory
+          ? story
+          : jsx(
+              ErrorBoundary,
+              {
+                // An empty fragment rather than null: Hono rethrows the error when the fallback is
+                // falsy.
+                fallback: jsx(Fragment, {}),
+                onError: (error: unknown) => {
+                  failed = true;
+                  showException(toError(explainAsyncStory(error, storyContext)));
+                },
+                children: story,
               },
-              children: story,
-            },
-            storyContext.id,
-          ),
-    );
-  });
+              storyContext.id,
+            ),
+      );
+    });
+  } catch (error) {
+    throw explainAsyncStory(error, storyContext);
+  }
 
   if (!failed) {
     showMain();
