@@ -1,4 +1,3 @@
-import type { Child } from 'hono/jsx';
 import { ErrorBoundary, flushSync } from 'hono/jsx/dom';
 import { createRoot, type Root } from 'hono/jsx/dom/client';
 import { Fragment, jsx } from 'hono/jsx/dom/jsx-runtime';
@@ -44,17 +43,16 @@ export const renderToCanvas: RenderToCanvas<HonoRenderer> = async (
   const isPortableStory = storyContext.parameters.__isPortableStory === true;
   let failed = false;
   let thrown: { error: unknown } | undefined;
+  const story = jsx(unboundStoryFn, storyContext);
 
   // Only the first render of a root is synchronous; flushSync applies later ones before returning.
   // The error is rethrown outside flushSync, which would leave its update queue open and stop every
   // later update.
   flushSync(() => {
     try {
-      const storyResult = unboundStoryFn(storyContext) as Child;
-
       root.render(
         isPortableStory
-          ? storyResult
+          ? story
           : jsx(
               ErrorBoundary,
               {
@@ -65,7 +63,7 @@ export const renderToCanvas: RenderToCanvas<HonoRenderer> = async (
                   failed = true;
                   showException(toError(error));
                 },
-                children: storyResult,
+                children: story,
               },
               storyContext.id,
             ),
@@ -76,7 +74,6 @@ export const renderToCanvas: RenderToCanvas<HonoRenderer> = async (
   });
 
   if (thrown) {
-    showException(toError(thrown.error));
     throw thrown.error;
   }
 

@@ -2,7 +2,8 @@ import { useState } from 'hono/jsx/dom';
 import type { LegacyStoryFn } from 'storybook/internal/types';
 import { within } from 'storybook/test';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { HonoRenderer } from './index.js';
+import * as entryPreview from './entry-preview.js';
+import type { Decorator, HonoRenderer } from './index.js';
 import { renderToCanvas } from './render-to-canvas.js';
 
 const canvases = new Set<HTMLElement>();
@@ -92,6 +93,24 @@ describe('renderToCanvas', () => {
     );
   });
 
+  it('lets the story function use Hono hooks', async () => {
+    const canvas = createCanvas();
+    const story = () => {
+      const [count, setCount] = useState(0);
+
+      return (
+        <button type="button" onClick={() => setCount(count + 1)}>
+          count: {count}
+        </button>
+      );
+    };
+
+    await renderStory(canvas, story);
+    within(canvas).getByRole('button').click();
+
+    await expect.poll(() => canvas.textContent).toBe('count: 1');
+  });
+
   it('keeps the state of the story when it renders again', async () => {
     const canvas = createCanvas();
     const story = () => <Counter />;
@@ -123,5 +142,31 @@ describe('renderToCanvas', () => {
     await teardown?.();
 
     expect(canvas.textContent).toBe('');
+  });
+});
+
+describe('applyDecorators', () => {
+  it('lets decorators use Hono hooks', async () => {
+    const canvas = createCanvas();
+    const withToggle: Decorator = (Story) => {
+      const [open, setOpen] = useState(false);
+
+      return (
+        <div>
+          <button type="button" onClick={() => setOpen(!open)}>
+            {open ? 'opened' : 'closed'}
+          </button>
+          <Story />
+        </div>
+      );
+    };
+
+    await renderStory(
+      canvas,
+      entryPreview.applyDecorators(() => <p>story</p>, [withToggle]),
+    );
+    within(canvas).getByRole('button').click();
+
+    await expect.poll(() => canvas.textContent).toBe('openedstory');
   });
 });
