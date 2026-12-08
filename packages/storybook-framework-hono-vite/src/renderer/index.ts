@@ -72,16 +72,6 @@ export interface HonoRenderer extends WebRenderer {
   mount: (ui?: HonoStoryResult) => Promise<Canvas>;
 }
 
-export interface HonoParameters {
-  hono?: {
-    rootOptions?: Record<string, unknown>;
-  };
-}
-
-export interface HonoTypes extends HonoRenderer {
-  parameters: HonoParameters;
-}
-
 export type Meta<TCmpOrArgs = Args> = [TCmpOrArgs] extends [AnyComponent]
   ? ComponentAnnotations<HonoRenderer, ComponentProps<TCmpOrArgs>>
   : ComponentAnnotations<HonoRenderer, TCmpOrArgs>;

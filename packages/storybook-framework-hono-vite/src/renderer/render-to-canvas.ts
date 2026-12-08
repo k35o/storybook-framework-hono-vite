@@ -2,7 +2,7 @@ import type { Child, JSXNode } from 'hono/jsx';
 import { ErrorBoundary, createElement } from 'hono/jsx/dom';
 import { createRoot, type Root } from 'hono/jsx/dom/client';
 import type { RenderToCanvas } from 'storybook/internal/types';
-import type { HonoParameters, HonoRenderer } from './index.js';
+import type { HonoRenderer } from './index.js';
 
 const roots = new WeakMap<HTMLElement, Root>();
 
@@ -18,11 +18,7 @@ const toError = (error: unknown) => {
   return new Error('Unknown Hono render error');
 };
 
-const getRoot = (
-  canvasElement: HTMLElement,
-  forceRemount: boolean,
-  parameters?: HonoParameters['hono'],
-) => {
+const getRoot = (canvasElement: HTMLElement, forceRemount: boolean) => {
   if (forceRemount) {
     roots.get(canvasElement)?.unmount();
     roots.delete(canvasElement);
@@ -31,7 +27,7 @@ const getRoot = (
   let root = roots.get(canvasElement);
 
   if (!root) {
-    root = createRoot(canvasElement, parameters?.rootOptions);
+    root = createRoot(canvasElement);
     roots.set(canvasElement, root);
   }
 
@@ -42,7 +38,7 @@ export const renderToCanvas: RenderToCanvas<HonoRenderer> = async (
   { forceRemount, showException, showMain, storyContext, unboundStoryFn },
   canvasElement,
 ) => {
-  const root = getRoot(canvasElement, forceRemount, storyContext.parameters.hono);
+  const root = getRoot(canvasElement, forceRemount);
 
   try {
     const storyResult = unboundStoryFn(storyContext) as Child;
