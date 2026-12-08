@@ -15,12 +15,12 @@ This is a community project and is not affiliated with the Hono or Storybook tea
 
 ## Requirements
 
-| Package   | Version      |
-| --------- | ------------ |
-| storybook | 11           |
-| hono      | 5            |
-| vite      | 6.3+, 7 or 8 |
-| Node.js   | 22.12+       |
+| Package   | Version |
+| --------- | ------- |
+| storybook | 11      |
+| hono      | 5       |
+| vite      | 8       |
+| Node.js   | 22.12+  |
 
 ## Install
 
