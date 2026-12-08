@@ -1,10 +1,11 @@
 import { Context } from 'hono';
-import { ErrorBoundary, flushSync } from 'hono/jsx/dom';
+import { ErrorBoundary } from 'hono/jsx/dom';
 import { createRoot, type Root } from 'hono/jsx/dom/client';
 import { Fragment, jsx } from 'hono/jsx/dom/jsx-runtime';
 import { RequestContext } from 'hono/jsx-renderer';
 import { getPath } from 'hono/utils/url';
 import type { RenderToCanvas } from 'storybook/internal/types';
+import { safeFlushSync } from './flush-sync.js';
 import type { HonoRenderer } from './index.js';
 
 const roots = new WeakMap<HTMLElement, Root>();
@@ -64,7 +65,6 @@ export const renderToCanvas: RenderToCanvas<HonoRenderer> = async (
   // Portable stories render without the ErrorBoundary, so that a test fails on a rendering error.
   const isPortableStory = storyContext.parameters.__isPortableStory === true;
   let failed = false;
-  let thrown: { error: unknown } | undefined;
   const request: unknown = storyContext.parameters.hono?.request;
   const story =
     request === undefined
@@ -75,36 +75,26 @@ export const renderToCanvas: RenderToCanvas<HonoRenderer> = async (
         });
 
   // Only the first render of a root is synchronous; flushSync applies later ones before returning.
-  // The error is rethrown outside flushSync, which would leave its update queue open and stop every
-  // later update.
-  flushSync(() => {
-    try {
-      root.render(
-        isPortableStory
-          ? story
-          : jsx(
-              ErrorBoundary,
-              {
-                // An empty fragment rather than null: Hono rethrows the error when the fallback is
-                // falsy.
-                fallback: jsx(Fragment, {}),
-                onError: (error: unknown) => {
-                  failed = true;
-                  showException(toError(error));
-                },
-                children: story,
+  safeFlushSync(() => {
+    root.render(
+      isPortableStory
+        ? story
+        : jsx(
+            ErrorBoundary,
+            {
+              // An empty fragment rather than null: Hono rethrows the error when the fallback is
+              // falsy.
+              fallback: jsx(Fragment, {}),
+              onError: (error: unknown) => {
+                failed = true;
+                showException(toError(error));
               },
-              storyContext.id,
-            ),
-      );
-    } catch (error) {
-      thrown = { error };
-    }
+              children: story,
+            },
+            storyContext.id,
+          ),
+    );
   });
-
-  if (thrown) {
-    throw thrown.error;
-  }
 
   if (!failed) {
     showMain();

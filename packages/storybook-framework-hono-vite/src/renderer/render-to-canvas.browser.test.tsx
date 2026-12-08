@@ -254,4 +254,26 @@ describe('beforeAll', () => {
       configure({ eventWrapper });
     }
   });
+
+  it('keeps applying state updates after an event throws', async () => {
+    const { eventWrapper } = getConfig();
+    const error = new Error('broken');
+
+    try {
+      entryPreview.beforeAll();
+      const canvas = createCanvas();
+      await renderStory(canvas, () => <Counter />);
+
+      expect(() =>
+        getConfig().eventWrapper(() => {
+          throw error;
+        }),
+      ).toThrow(error);
+      within(canvas).getByRole('button').click();
+
+      await expect.poll(() => canvas.textContent).toBe('count: 1');
+    } finally {
+      configure({ eventWrapper });
+    }
+  });
 });
