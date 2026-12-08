@@ -8,7 +8,7 @@ catalog:
   '@storybook/builder-vite': 11.0.0
   '@types/node': 26.6.11
   '@vitest/browser-playwright': 5.1.2
-  hono: 4.13.23
+  hono: 5.0.0
   honox: 0.1.63
   playwright: 1.65.1
   storybook: 11.0.0
@@ -36,14 +36,9 @@ minimumReleaseAge: 4320
 
 verifyDepsBeforeRun: install
 minimumReleaseAgeExclude:
-  # Renovate security update: hono@4.12.25 || 4.12.34
-  - hono@4.12.25 || 4.12.34
-  # Storybook 11.0.0, out on 2026-12-01: the framework is tested against it
-  # before the 3-day window ends on 2026-12-04
-  - storybook@11.0.0
-  - '@storybook/addon-a11y@11.0.0'
-  - '@storybook/addon-vitest@11.0.0'
-  - '@storybook/builder-vite@11.0.0'
+  # Hono 5.0.0, out on 2026-12-08: the framework is tested against it
+  # before the 3-day window ends on 2026-12-11
+  - hono@5.0.0
 
 versioning:
   changelog:
