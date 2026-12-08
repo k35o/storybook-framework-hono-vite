@@ -15,7 +15,24 @@ export const parameters = {
   },
 };
 
+// The id hono/css gives the element of its <Style />, where it inserts the rules. hono/css does not
+// export it.
+const HONO_CSS_STYLE_ID = 'hono-css';
+
+// In the document head rather than rendered with each story: hono/css keeps inserting into the first
+// sheet it finds, even after a story switch has removed its element.
+const addHonoCssStyleSheet = () => {
+  if (document.getElementById(HONO_CSS_STYLE_ID)) {
+    return;
+  }
+
+  const style = document.createElement('style');
+  style.id = HONO_CSS_STYLE_ID;
+  document.head.append(style);
+};
+
 export const beforeAll = () => {
+  addHonoCssStyleSheet();
   configure({
     eventWrapper: (callback) => {
       let result: unknown;
