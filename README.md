@@ -1,6 +1,8 @@
 # storybook-framework-hono-vite
 
-Monorepo for the `storybook-framework-hono-vite` package and its examples.
+Storybook framework for Hono JSX and HonoX components, built on the Vite builder. See the [package README](packages/storybook-framework-hono-vite/README.md) for setup.
+
+This repository is the monorepo for the package and its examples.
 
 ## Workspace Layout
 
