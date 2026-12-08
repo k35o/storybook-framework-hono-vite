@@ -10,6 +10,9 @@ export const argTypesEnhancers = [enhanceArgTypes];
 
 export const parameters = {
   renderer: 'hono',
+  docs: {
+    story: { inline: true },
+  },
 };
 
 export const beforeAll = () => {

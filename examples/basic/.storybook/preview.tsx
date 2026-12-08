@@ -3,14 +3,14 @@ import addonDocs from '@storybook/addon-docs';
 import { definePreview, type Decorator } from 'storybook-framework-hono-vite';
 import { palette } from '../app/lib/theme';
 
-const withDarkShell: Decorator = (Story) => (
+const withDarkShell: Decorator = (Story, { viewMode }) => (
   <div
     style={{
       background: palette.panel,
       color: palette.text,
       fontFamily:
         '"IBM Plex Sans", "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif',
-      minHeight: '100vh',
+      minHeight: viewMode === 'docs' ? undefined : '100vh',
       padding: '2rem',
     }}
   >
