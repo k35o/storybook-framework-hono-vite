@@ -1,6 +1,6 @@
 import { useState } from 'hono/jsx/dom';
 import type { LegacyStoryFn } from 'storybook/internal/types';
-import { within } from 'storybook/test';
+import { configure, fireEvent, getConfig, within } from 'storybook/test';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as entryPreview from './entry-preview.js';
 import type { Decorator, HonoRenderer } from './index.js';
@@ -168,5 +168,23 @@ describe('applyDecorators', () => {
     within(canvas).getByRole('button').click();
 
     await expect.poll(() => canvas.textContent).toBe('openedstory');
+  });
+});
+
+describe('beforeAll', () => {
+  it('applies the state updates of an event before fireEvent returns', async () => {
+    const { eventWrapper } = getConfig();
+
+    try {
+      entryPreview.beforeAll();
+      const canvas = createCanvas();
+      await renderStory(canvas, () => <Counter />);
+
+      fireEvent.click(within(canvas).getByRole('button'));
+
+      expect(canvas.textContent).toBe('count: 1');
+    } finally {
+      configure({ eventWrapper });
+    }
   });
 });

@@ -1,4 +1,6 @@
+import { flushSync } from 'hono/jsx/dom';
 import { enhanceArgTypes } from 'storybook/internal/docs-tools';
+import { configure } from 'storybook/test';
 import { applyDecorators } from './apply-decorators.js';
 import { mount } from './mount.js';
 import { render } from './render.js';
@@ -8,6 +10,18 @@ export const argTypesEnhancers = [enhanceArgTypes];
 
 export const parameters = {
   renderer: 'hono',
+};
+
+export const beforeAll = () => {
+  configure({
+    eventWrapper: (callback) => {
+      let result: unknown;
+      flushSync(() => {
+        result = callback();
+      });
+      return result;
+    },
+  });
 };
 
 export { applyDecorators, mount, render, renderToCanvas };
