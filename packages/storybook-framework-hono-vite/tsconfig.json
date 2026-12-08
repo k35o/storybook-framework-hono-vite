@@ -4,6 +4,8 @@
     "esModuleInterop": true,
     "incremental": false,
     "isolatedModules": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "hono/jsx/dom",
     "lib": ["esnext", "dom", "dom.iterable"],
     "module": "preserve",
     "moduleResolution": "bundler",

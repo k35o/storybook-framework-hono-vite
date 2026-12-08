@@ -1,0 +1,118 @@
+import { useState } from 'hono/jsx/dom';
+import type { LegacyStoryFn } from 'storybook/internal/types';
+import { within } from 'storybook/test';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { HonoRenderer } from './index.js';
+import { renderToCanvas } from './render-to-canvas.js';
+
+const canvases = new Set<HTMLElement>();
+
+afterEach(() => {
+  for (const canvas of canvases) {
+    canvas.remove();
+  }
+  canvases.clear();
+});
+
+const createCanvas = () => {
+  const canvas = document.createElement('div');
+  document.body.append(canvas);
+  canvases.add(canvas);
+  return canvas;
+};
+
+const renderStory = async (
+  canvasElement: HTMLElement,
+  story: LegacyStoryFn<HonoRenderer>,
+  { forceRemount = false, portable = false } = {},
+) => {
+  const showMain = vi.fn();
+  const showException = vi.fn();
+  const teardown = await renderToCanvas(
+    {
+      forceRemount,
+      showMain,
+      showException,
+      storyContext: {
+        id: 'example--default',
+        args: {},
+        parameters: portable ? { __isPortableStory: true } : {},
+      },
+      unboundStoryFn: story,
+    } as never,
+    canvasElement,
+  );
+
+  return { showMain, showException, teardown };
+};
+
+const Counter = () => {
+  const [count, setCount] = useState(0);
+
+  return (
+    <button type="button" onClick={() => setCount(count + 1)}>
+      count: {count}
+    </button>
+  );
+};
+
+const brokenStory = (error: Error) => {
+  const Broken = () => {
+    throw error;
+  };
+
+  return () => <Broken />;
+};
+
+describe('renderToCanvas', () => {
+  it('renders the story and shows the main view', async () => {
+    const canvas = createCanvas();
+
+    const { showMain, showException } = await renderStory(canvas, () => <p>hello</p>);
+
+    expect(canvas.textContent).toBe('hello');
+    expect(showMain).toHaveBeenCalledOnce();
+    expect(showException).not.toHaveBeenCalled();
+  });
+
+  it('rethrows the error of a portable story', async () => {
+    const error = new Error('broken');
+
+    await expect(renderStory(createCanvas(), brokenStory(error), { portable: true })).rejects.toBe(
+      error,
+    );
+  });
+
+  it('keeps the state of the story when it renders again', async () => {
+    const canvas = createCanvas();
+    const story = () => <Counter />;
+    await renderStory(canvas, story);
+    within(canvas).getByRole('button').click();
+    await expect.poll(() => canvas.textContent).toBe('count: 1');
+
+    await renderStory(canvas, story);
+
+    expect(canvas.textContent).toBe('count: 1');
+  });
+
+  it('resets the state of the story on forceRemount', async () => {
+    const canvas = createCanvas();
+    const story = () => <Counter />;
+    await renderStory(canvas, story);
+    within(canvas).getByRole('button').click();
+    await expect.poll(() => canvas.textContent).toBe('count: 1');
+
+    await renderStory(canvas, story, { forceRemount: true });
+
+    expect(canvas.textContent).toBe('count: 0');
+  });
+
+  it('empties the canvas on teardown', async () => {
+    const canvas = createCanvas();
+    const { teardown } = await renderStory(canvas, () => <p>hello</p>);
+
+    await teardown?.();
+
+    expect(canvas.textContent).toBe('');
+  });
+});
