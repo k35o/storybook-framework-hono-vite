@@ -15,15 +15,19 @@ permissions:
 
 jobs:
   verify:
-    name: ${{ matrix.task }}
+    name: ${{ matrix.task }}${{ matrix.node && format(' (Node.js {0})', matrix.node) || '' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        task:
-          - typecheck
-          - check
-          - test
+        include:
+          - task: typecheck
+          - task: check
+          - task: test
+          # The package supports Node.js 22.12+, but vite-plus needs 22.18+,
+          # so this runs the newest 22.x rather than the floor.
+          - task: test
+            node: 22
 
     steps:
       - name: Checkout
@@ -37,7 +41,8 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version-file: package.json
+          node-version: ${{ matrix.node }}
+          node-version-file: ${{ !matrix.node && 'package.json' || '' }}
           cache: pnpm
 
       - name: Install dependencies
