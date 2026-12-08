@@ -30,6 +30,8 @@ import {
 } from 'storybook/preview-api';
 import * as entryPreview from './entry-preview.js';
 
+export * from './preview.js';
+
 type Filter<KeyType, ExcludeType> =
   IsEqual<KeyType, ExcludeType> extends true
     ? never
@@ -130,10 +132,6 @@ const globalProjectAnnotations = () =>
 export const INTERNAL_DEFAULT_PROJECT_ANNOTATIONS = composeConfigs([
   entryPreview,
 ]) as NormalizedProjectAnnotations<HonoRenderer>;
-
-export function definePreview<TPreview extends Preview>(preview: TPreview): TPreview {
-  return preview;
-}
 
 export function setProjectAnnotations(
   projectAnnotations:

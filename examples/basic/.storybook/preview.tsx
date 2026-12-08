@@ -1,4 +1,5 @@
-import type { Decorator, Preview } from 'storybook-framework-hono-vite';
+import addonA11y from '@storybook/addon-a11y';
+import { definePreview, type Decorator } from 'storybook-framework-hono-vite';
 import { palette } from '../app/lib/theme';
 
 const withDarkShell: Decorator = (Story) => (
@@ -16,7 +17,8 @@ const withDarkShell: Decorator = (Story) => (
   </div>
 );
 
-const preview: Preview = {
+export default definePreview({
+  addons: [addonA11y()],
   decorators: [withDarkShell],
   parameters: {
     layout: 'fullscreen',
@@ -24,6 +26,4 @@ const preview: Preview = {
       test: 'error',
     },
   },
-};
-
-export default preview;
+});
