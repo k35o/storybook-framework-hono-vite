@@ -9,6 +9,7 @@ This is a community project and is not affiliated with the Hono or Storybook tea
 - Renders Hono JSX components and HonoX islands with `hono/jsx/dom/client`
 - Compiles local `.jsx` / `.tsx` files with the Hono JSX runtime, with no extra Vite config
 - `Meta` / `StoryObj` types for Hono function components
+- Props in the Docs args table and Controls read from TypeScript types, with `@storybook/react` installed
 - CSF Factories (CSF 4) via `definePreview`, `preview.meta()` and `meta.story()`
 - Play functions, `storybook/test` and `@storybook/addon-vitest`
 - Portable stories via `composeStory` / `composeStories`
@@ -124,6 +125,16 @@ const meta = preview.meta({
 export const Primary = meta.story();
 ```
 
+## Props from TypeScript types
+
+Install `@storybook/react` to show the type of each prop, whether it is required, its default value, and its JSDoc in the Docs args table and Controls. Storybook reads them from the TypeScript types of the component with the docgen of `@storybook/react`, which reads Hono components as well. It needs TypeScript 6, or 7.1 or later.
+
+```sh
+pnpm add -D @storybook/react
+```
+
+Without it, Controls are inferred from the values in `args`, so give each prop you want to control a value in `args`.
+
 ## Use with HonoX
 
 Storybook loads your app's `vite.config.ts`. Load the `honox()` plugin only for the app: with it, stories fail to load. Storybook sets `STORYBOOK=true` and Vitest sets `VITEST=true`, so gate the plugin on them.
@@ -141,6 +152,5 @@ export default defineConfig({
 Stories render on the client with `hono/jsx/dom`, not with Hono's server renderer.
 
 - Async components and server-only APIs such as `useRequestContext()` do not render. Write stories for a synchronous component that takes the data as props.
-- There is no docgen, so Controls are inferred from the values in `args`. Give each prop you want to control a value in `args`.
 - `hono/css` needs `<Style />` in the canvas. Render `<Style />` from `hono/css` in a decorator.
 - The React-specific docs features of `@storybook/react` are not reproduced.
