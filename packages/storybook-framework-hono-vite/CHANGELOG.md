@@ -1,5 +1,31 @@
 # storybook-framework-hono-vite
 
+## 0.5.0
+
+### Minor Changes
+
+- Show the props of a story's component in the Docs args table and Controls, read from its TypeScript types with the docgen of `@storybook/react`, when the project installs `@storybook/react`. It is an optional peer dependency, and docgen needs TypeScript 6, or 7.1 or later.
+
+- Apply the Hono updates caused by a `storybook/test` event before the event call returns, so a play function can assert on the DOM right after `fireEvent` or `userEvent`.
+
+- Add the style sheet of `hono/css` to the preview, so components styled with `css` need no `<Style />` in a decorator.
+
+- Render the story function and each decorator as a Hono component, so Hono hooks such as `useState` work in `render` and in decorators.
+
+- Render stories inline in docs pages, as `@storybook/react` does, instead of in iframes 100px high by default.
+
+- Remove the plugins of `honox()` from the Vite config of Storybook, so `storybook dev` and `storybook build` work with a `vite.config` that adds `honox()`. Vitest runs the stories with the `vite.config` as it is, so leave `honox()` out there.
+
+- Add `parameters.hono.request`, a URL or a `Request` whose context `useRequestContext()` from `hono/jsx-renderer` returns in the story and its decorators. `HonoParameters` and `HonoTypes` type it in CSF Factories.
+
+- Show a story that renders its component with the args as that JSX element in Show code and the Code panel, following the controls. A story with its own render, or with an arg that holds JSX, keeps showing the code of the story.
+
+### Patch Changes
+
+- Explain a rendering error of a story whose component or render function is async, which Hono cannot render in the browser, and point to loaders instead.
+
+- Report an error thrown while rendering a story once, without rejecting the render, and apply a re-render before the render resolves.
+
 ## 0.4.0
 
 ### Minor Changes
