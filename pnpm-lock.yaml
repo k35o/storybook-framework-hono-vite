@@ -228,8 +228,8 @@ catalogs:
 
 overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.0
-  '@hono/vite-dev-server>@hono/node-server': ^2.1.3
-  '@hono/vite-dev-server>minimatch': ^11.0.8
+  '@hono/vite-dev-server>@hono/node-server': 2.1.11
+  '@hono/vite-dev-server>minimatch': 11.0.10
 
 importers:
 
