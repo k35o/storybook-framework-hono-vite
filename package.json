@@ -8,6 +8,7 @@
     "test": "pnpm --filter storybook-framework-hono-vite test && pnpm --filter example-basic test",
     "typecheck": "pnpm -r typecheck",
     "check": "pnpm -r check",
+    "check:fast": "pnpm check && pnpm build && pnpm typecheck && pnpm --filter storybook-framework-hono-vite test --project=node",
     "storybook": "pnpm build && pnpm --filter example-basic storybook"
   },
   "devDependencies": {
