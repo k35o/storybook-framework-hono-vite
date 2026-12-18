@@ -3,6 +3,7 @@ import { mount } from './mount.js';
 import { definePreview } from './preview.js';
 import { render } from './render.js';
 import { renderToCanvas } from './render-to-canvas.js';
+import { sourceDecorator } from './source-decorator.js';
 
 const Greeting = ({ label }: { label: string }) => label;
 
@@ -21,6 +22,7 @@ describe('definePreview', () => {
     const preview = definePreview({});
 
     expect(preview.composed).toMatchObject({
+      decorators: [sourceDecorator],
       mount,
       parameters: { renderer: 'hono' },
       render,
