@@ -5,8 +5,11 @@ import { safeFlushSync } from './flush-sync.js';
 import { mount } from './mount.js';
 import { render } from './render.js';
 import { renderToCanvas } from './render-to-canvas.js';
+import { sourceDecorator } from './source-decorator.js';
 
 export const argTypesEnhancers = [enhanceArgTypes];
+
+export const decorators = [sourceDecorator];
 
 export const parameters = {
   renderer: 'hono',
