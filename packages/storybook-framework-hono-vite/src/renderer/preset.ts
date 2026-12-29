@@ -1,9 +1,6 @@
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import {
-  getTypeScriptSpecifierForDocgen,
-  isTypeScriptReadyForDocgen,
-} from 'storybook/internal/common';
+import { getDocgenTypeScriptOptions, isTypeScriptReadyForDocgen } from 'storybook/internal/common';
 import type { Options, PresetPropertyFn } from 'storybook/internal/types';
 import { resolveOptionalPeer } from './optional-peer.js';
 
@@ -27,7 +24,7 @@ export const experimental_docgenProvider: PresetPropertyFn<'experimental_docgenP
     ...existing,
     {
       moduleSpecifier,
-      options: { typeScriptSpecifier: await getTypeScriptSpecifierForDocgen(options) },
+      options: await getDocgenTypeScriptOptions(options),
     },
   ];
 };

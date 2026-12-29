@@ -78,9 +78,9 @@
     "vitest": "catalog:"
   },
   "peerDependencies": {
-    "@storybook/react": "^11.0.0-0",
+    "@storybook/react": "^11.0.4",
     "hono": "^5.0.0",
-    "storybook": "^11.0.0-0",
+    "storybook": "^11.0.4",
     "typescript": ">=5.9.0",
     "vite": "^8.0.0"
   },
