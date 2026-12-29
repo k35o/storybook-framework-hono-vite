@@ -3,16 +3,16 @@ packages:
   - examples/*
 
 catalog:
-  '@storybook/addon-a11y': 11.0.0
-  '@storybook/addon-docs': 11.0.0
-  '@storybook/addon-vitest': 11.0.0
-  '@storybook/react': 11.0.0
+  '@storybook/addon-a11y': 11.0.7
+  '@storybook/addon-docs': 11.0.7
+  '@storybook/addon-vitest': 11.0.7
+  '@storybook/react': 11.0.7
   '@types/node': 26.6.11
   '@vitest/browser-playwright': 5.1.2
   hono: 5.0.0
   honox: 0.1.63
   playwright: 1.65.1
-  storybook: 11.0.0
+  storybook: 11.0.7
   typescript: 7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@8.4.0
   vite-plus: 1.9.0

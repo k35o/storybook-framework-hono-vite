@@ -21,7 +21,7 @@ This is a community project and is not affiliated with the Hono or Storybook tea
 
 | Package   | Version |
 | --------- | ------- |
-| storybook | 11      |
+| storybook | 11.0.4+ |
 | hono      | 5       |
 | vite      | 8       |
 | Node.js   | 22.12+  |
