@@ -29,3 +29,7 @@ storybook-framework-hono-vite@0.5.0:
     - report-render-errors-once
     - request-context
     - show-code-from-args
+storybook-framework-hono-vite@0.5.1:
+  dir: packages/storybook-framework-hono-vite
+  intents:
+    - storybook-docgen-options

@@ -1,5 +1,13 @@
 # storybook-framework-hono-vite
 
+## 0.5.1
+
+### Patch Changes
+
+- Fix Storybook failing to load the framework with Storybook 11.0.4 or later, which removed an internal function that the framework imported.
+
+  - Requires Storybook 11.0.4 or later: `peerDependencies.storybook` and `peerDependencies.@storybook/react` are now `^11.0.4`.
+
 ## 0.5.0
 
 ### Minor Changes
