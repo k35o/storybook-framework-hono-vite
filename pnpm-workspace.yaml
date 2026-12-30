@@ -23,7 +23,7 @@ overrides:
   # @hono/vite-dev-server (via honox) still allows only the vulnerable
   # majors, which get no backported fixes
   '@hono/vite-dev-server>@hono/node-server': 2.1.11
-  '@hono/vite-dev-server>minimatch': 11.0.10
+  '@hono/vite-dev-server>minimatch': 11.0.25
 
 peerDependencyRules:
   allowAny:
