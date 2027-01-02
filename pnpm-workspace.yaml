@@ -7,13 +7,13 @@ catalog:
   '@storybook/addon-docs': 11.0.7
   '@storybook/addon-vitest': 11.0.7
   '@storybook/react': 11.0.7
-  '@types/node': 26.6.11
+  '@types/node': 26.6.12
   '@vitest/browser-playwright': 5.1.2
-  hono: 5.0.0
-  honox: 0.1.63
-  playwright: 1.65.1
+  hono: 5.0.6
+  honox: 0.1.64
+  playwright: 1.66.1
   storybook: 11.0.7
-  typescript: 7.0.2
+  typescript: 7.1.2
   vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
   vite-plus: 1.12.0
   vitest: 5.1.2
@@ -22,8 +22,8 @@ overrides:
   vite@*: 'catalog:'
   # @hono/vite-dev-server (via honox) still allows only the vulnerable
   # majors, which get no backported fixes
-  '@hono/vite-dev-server>@hono/node-server': 2.1.11
-  '@hono/vite-dev-server>minimatch': 11.0.25
+  '@hono/vite-dev-server>@hono/node-server': 2.2.0
+  '@hono/vite-dev-server>minimatch': 11.0.27
 
 peerDependencyRules:
   allowAny:
